@@ -19,14 +19,15 @@ content:
       primary: title
       fields: [title, city, status]
     fields:
-      - name: id
-        label: ID маршрута
-        type: uuid
-        options: { generate: false }
+      - { name: id, label: ID маршрута, type: uuid, required: true }
       - name: title
         label: Название
         type: string
         required: true
+        options: { maxlength: 85 }
+        pattern:
+          regex: '\S+\s+\S+'
+          message: Введите не менее двух слов.
       - name: city
         label: Город
         type: select
@@ -44,59 +45,70 @@ content:
           values:
             - { value: draft, label: Черновик }
             - { value: ready, label: Готов к проверке }
-      - name: description
-        label: Описание
-        type: text
+            - { value: approved, label: Одобрен }
+            - { value: published, label: Опубликован }
+      - { name: cover, label: Обложка, type: image, required: true }
+      - { name: shortDescription, label: Краткое описание, type: text, required: true, options: { minlength: 80, maxlength: 170 } }
+      - { name: description, label: Полное описание, type: text, required: true, options: { minlength: 80, maxlength: 850 } }
+      - { name: durationMinutes, label: Длительность (целые минуты), type: number, required: true, options: { min: 1 } }
+      - { name: lengthKm, label: Длина маршрута (км), type: number, required: true }
+      - { name: tags, label: Теги, type: string, required: true, list: { min: 1, max: 15 } }
+      - name: nearestMetro
+        label: Ближайшее метро
+        type: object
         required: true
-      - name: durationMinutes
-        label: Примерная длительность (мин)
-        type: number
-      - name: cover
-        label: Обложка
-        type: image
+        fields:
+          - name: start
+            label: У начала маршрута
+            type: object
+            required: true
+            fields:
+              - { name: station, label: Название станции, type: string, required: true }
+              - { name: stationGenitive, label: Название после «от», type: string, required: true }
+              - { name: walkMinutes, label: Время пешком (целые минуты), type: number, required: true, options: { min: 0 } }
+          - name: end
+            label: У конца маршрута
+            type: object
+            required: true
+            fields:
+              - { name: station, label: Название станции, type: string, required: true }
+              - { name: stationGenitive, label: Название после «от», type: string, required: true }
+              - { name: walkMinutes, label: Время пешком (целые минуты), type: number, required: true, options: { min: 0 } }
       - name: stops
         label: Точки маршрута (по порядку)
         type: object
-        list: { min: 1, collapsible: true }
+        required: true
+        list: { min: 3, collapsible: true }
         fields:
-          - name: id
-            label: ID точки
-            type: uuid
-            options: { generate: false }
-          - name: title
-            label: Название точки
-            type: string
-            required: true
-          - name: directions
-            label: Как дойти
-            type: text
-            required: true
-          - name: latitude
-            label: Широта для Яндекс.Карт
-            type: number
-            required: true
-          - name: longitude
-            label: Долгота для Яндекс.Карт
-            type: number
-            required: true
-          - name: illustration
-            label: Иллюстрация точки
-            type: image
+          - { name: id, label: ID точки, type: uuid, required: true }
+          - { name: title, label: Название точки, type: string, required: true, pattern: '\S', options: { maxlength: 60 } }
+          - { name: latitude, label: Широта для Яндекс.Карт, type: number, required: true }
+          - { name: longitude, label: Долгота для Яндекс.Карт, type: number, required: true }
+          - { name: comment, label: Комментарий к точке, type: text }
+          - { name: directions, label: Как дойти, type: text, required: true, options: { minlength: 5, maxlength: 500 } }
+          - { name: illustration, label: Фото локации (необязательно), type: image }
           - name: task
             label: Основное задание
             type: object
+            required: true
             fields:
-              - { name: prompt, label: Задание, type: text, required: true }
+              - name: kind
+                label: Тип ответа
+                type: select
+                required: true
+                options:
+                  values:
+                    - { value: text, label: Свободный ответ }
+                    - { value: singleChoice, label: Выбор одного варианта }
+              - { name: prompt, label: Задание, type: text, required: true, options: { minlength: 5, maxlength: 500 } }
+              - { name: options, label: Варианты (только для выбора), type: string, list: { max: 4 } }
+              - { name: correctAnswer, label: Правильный вариант (только для выбора), type: string }
               - { name: points, label: Баллы, type: number, required: true }
-          - name: branches
-            label: Необязательные задания на развилке
+          - { name: note, label: Справка после ответа, type: text, required: true, options: { minlength: 5, maxlength: 700 } }
+          - name: quest
+            label: Квест
             type: object
-            list: true
             fields:
-              - name: id
-                label: ID задания
-                type: uuid
-                options: { generate: false }
               - name: kind
                 label: Тип ответа
                 type: select
@@ -105,6 +117,16 @@ content:
                   values:
                     - { value: text, label: Текст }
                     - { value: photo, label: Фото }
-              - { name: prompt, label: Задание, type: text, required: true }
-              - { name: illustration, label: Иллюстрация задания, type: image }
-              - { name: points, label: Бонусные баллы, type: number, required: true }
+              - { name: prompt, label: Задание, type: text, required: true, options: { minlength: 5, maxlength: 300 } }
+          - name: creativeTask
+            label: Творческое задание
+            type: object
+            fields:
+              - { name: prompt, label: Вопрос, type: text, required: true, options: { minlength: 5, maxlength: 300 } }
+          - name: learnMore
+            label: Узнать больше
+            type: object
+            fields:
+              - { name: question, label: Вопрос, type: text, required: true, options: { minlength: 5, maxlength: 200 } }
+              - { name: text, label: Текст, type: text, required: true, options: { minlength: 10, maxlength: 1000 } }
+              - { name: illustration, label: Фото (необязательно), type: image }
