@@ -1,0 +1,25 @@
+{
+  "id": "ea818ed3-f052-4a05-a46b-a844a95a4b9e",
+  "title": "Пример маршрута — не публиковать",
+  "city": "moscow",
+  "status": "draft",
+  "description": "Учебная запись для проверки формы Pages CMS. Не входит в каталог приложения.",
+  "stops": [
+    {
+      "id": "8b18f8cf-44ff-4373-a98b-31c756bcaf92",
+      "title": "Пример точки",
+      "directions": "Пример текстового указания.",
+      "latitude": 55.7558,
+      "longitude": 37.6176,
+      "task": { "prompt": "Опишите одну деталь здания.", "points": 10 },
+      "branches": [
+        {
+          "id": "a3f6fbf3-c8a5-43ef-bc2f-6a1ac5ac0c85",
+          "kind": "photo",
+          "prompt": "Сфотографируйте дерево.",
+          "points": 5
+        }
+      ]
+    }
+  ]
+}

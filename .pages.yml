@@ -1,0 +1,110 @@
+media:
+  input: media/routes
+  output: /media/routes
+  categories: [image]
+  rename: safe
+
+content:
+  - name: routes
+    label: Маршруты
+    type: collection
+    path: routes
+    format: json
+    filename: '{id}.json'
+    subfolders: false
+    operations:
+      rename: false
+      delete: false
+    view:
+      primary: title
+      fields: [title, city, status]
+    fields:
+      - name: id
+        label: ID маршрута
+        type: uuid
+        options: { generate: false }
+      - name: title
+        label: Название
+        type: string
+        required: true
+      - name: city
+        label: Город
+        type: select
+        required: true
+        options:
+          values:
+            - { value: moscow, label: Москва }
+            - { value: saint-petersburg, label: Санкт-Петербург }
+      - name: status
+        label: Статус
+        type: select
+        required: true
+        default: draft
+        options:
+          values:
+            - { value: draft, label: Черновик }
+            - { value: ready, label: Готов к проверке }
+      - name: description
+        label: Описание
+        type: text
+        required: true
+      - name: durationMinutes
+        label: Примерная длительность (мин)
+        type: number
+      - name: cover
+        label: Обложка
+        type: image
+      - name: stops
+        label: Точки маршрута (по порядку)
+        type: object
+        list: { min: 1, collapsible: true }
+        fields:
+          - name: id
+            label: ID точки
+            type: uuid
+            options: { generate: false }
+          - name: title
+            label: Название точки
+            type: string
+            required: true
+          - name: directions
+            label: Как дойти
+            type: text
+            required: true
+          - name: latitude
+            label: Широта для Яндекс.Карт
+            type: number
+            required: true
+          - name: longitude
+            label: Долгота для Яндекс.Карт
+            type: number
+            required: true
+          - name: illustration
+            label: Иллюстрация точки
+            type: image
+          - name: task
+            label: Основное задание
+            type: object
+            fields:
+              - { name: prompt, label: Задание, type: text, required: true }
+              - { name: points, label: Баллы, type: number, required: true }
+          - name: branches
+            label: Необязательные задания на развилке
+            type: object
+            list: true
+            fields:
+              - name: id
+                label: ID задания
+                type: uuid
+                options: { generate: false }
+              - name: kind
+                label: Тип ответа
+                type: select
+                required: true
+                options:
+                  values:
+                    - { value: text, label: Текст }
+                    - { value: photo, label: Фото }
+              - { name: prompt, label: Задание, type: text, required: true }
+              - { name: illustration, label: Иллюстрация задания, type: image }
+              - { name: points, label: Бонусные баллы, type: number, required: true }
